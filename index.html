@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional Invoice Generator & Tax Calculator — create, customize, and export invoices with automatic tax computation.">
+    <title>Invoice Generator & Tax Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS RESET & VARIABLES ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --bg-card-hover: rgba(30, 41, 59, 0.8);
+            --bg-input: rgba(15, 23, 42, 0.8);
+            --border-subtle: rgba(99, 102, 241, 0.15);
+            --border-focus: rgba(99, 102, 241, 0.5);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --accent-tertiary: #a78bfa;
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.1);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.5);
+            --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ===== BASE ===== */
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse 600px 600px at 20% 10%, rgba(99,102,241,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 500px 500px at 80% 80%, rgba(139,92,246,0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 400px 400px at 50% 50%, rgba(167,139,250,0.04) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            animation: bgPulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgPulse {
+            0% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* ===== DEVELOPER BANNER ===== */
+        .dev-banner {
+            background: linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(139,92,246,0.08) 100%);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(20px);
+        }
+
+        .dev-banner .dev-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.03em;
+        }
+
+        .dev-banner .dev-info svg {
+            width: 14px; height: 14px;
+            fill: var(--accent-primary);
+            flex-shrink: 0;
+        }
+
+        .dev-banner .dev-info a {
+            color: var(--accent-tertiary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .dev-banner .dev-info a:hover {
+            color: #c4b5fd;
+            text-decoration: underline;
+        }
+
+        .dev-label {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            position: relative;
+            z-index: 10;
+            padding: 48px 24px 32px;
+            text-align: center;
+        }
+
+        .logo-icon {
+            width: 64px; height: 64px;
+            background: var(--accent-gradient);
+            border-radius: var(--radius-lg);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-glow);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .logo-icon svg {
+            width: 32px; height: 32px;
+            fill: white;
+        }
+
+        header h1 {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 50%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.03em;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 400;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+        main {
+            position: relative;
+            z-index: 10;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px 60px;
+        }
+
+        /* ===== GLASS CARD ===== */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            animation: fadeUp 0.6s ease-out backwards;
+        }
+
+        .card:hover {
+            border-color: rgba(99,102,241,0.25);
+            box-shadow: var(--shadow-lg), var(--shadow-glow);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card:nth-child(2) { animation-delay: 0.1s; }
+        .card:nth-child(3) { animation-delay: 0.2s; }
+        .card:nth-child(4) { animation-delay: 0.3s; }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.01em;
+        }
+
+        .card-title .icon-badge {
+            width: 36px; height: 36px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .card-title .icon-badge svg {
+            width: 18px; height: 18px;
+            fill: var(--accent-tertiary);
+        }
+
+        /* ===== FORM GRID ===== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        input, select, textarea {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 11px 14px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            transition: var(--transition);
+            outline: none;
+            width: 100%;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%2364748b'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        /* ===== ITEMS TABLE ===== */
+        .items-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 640px;
+        }
+
+        thead th {
+            background: rgba(99,102,241,0.06);
+            padding: 12px 14px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+
+        thead th:last-child {
+            text-align: center;
+            width: 50px;
+        }
+
+        tbody td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(99,102,241,0.06);
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background: rgba(99,102,241,0.03);
+        }
+
+        tbody td input {
+            padding: 9px 10px;
+            font-size: 0.85rem;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 6px;
+        }
+
+        tbody td input:focus {
+            background: var(--bg-input);
+            border-color: var(--border-focus);
+        }
+
+        .amount-cell {
+            font-weight: 600;
+            color: var(--accent-tertiary);
+            font-variant-numeric: tabular-nums;
+            padding: 9px 14px !important;
+            font-size: 0.9rem;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn svg {
+            width: 16px; height: 16px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(99,102,241,0.45);
+        }
+
+        .btn-secondary {
+            background: rgba(99,102,241,0.1);
+            color: var(--accent-tertiary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(99,102,241,0.18);
+            border-color: rgba(99,102,241,0.3);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            padding: 8px;
+            border-radius: 6px;
+            min-width: 32px;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-bg);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16,185,129,0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(16,185,129,0.4);
+        }
+
+        /* ===== TAX & SUMMARY ===== */
+        .tax-summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .tax-summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(99,102,241,0.06);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-row .label {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .summary-row .value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .summary-total {
+            background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.08));
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-top: 12px;
+            border: 1px solid rgba(99,102,241,0.2);
+        }
+
+        .summary-total .label {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .summary-total .value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* ===== ACTION BUTTONS ROW ===== */
+        .actions-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
+        /* ===== INVOICE PREVIEW ===== */
+        .preview-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            overflow-y: auto;
+        }
+
+        .preview-overlay.active {
+            display: flex;
+        }
+
+        .preview-container {
+            background: #ffffff;
+            color: #1e293b;
+            border-radius: var(--radius-xl);
+            max-width: 800px;
+            width: 100%;
+            padding: 48px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            animation: scaleIn 0.35s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .preview-close {
+            position: absolute;
+            top: 16px; right: 16px;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        .preview-close:hover {
+            background: #e2e8f0;
+        }
+
+        .preview-close svg {
+            width: 16px; height: 16px;
+            fill: #475569;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 36px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .preview-brand h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #6366f1;
+            letter-spacing: -0.02em;
+        }
+
+        .preview-brand p {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .preview-invoice-info {
+            text-align: right;
+        }
+
+        .preview-invoice-info .inv-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .preview-invoice-info .inv-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .preview-addresses {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .preview-addresses h4 {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .preview-addresses p {
+            font-size: 0.85rem;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .preview-addresses .name {
+            font-weight: 700;
+            color: #1e293b;
+            font-size: 0.95rem;
+        }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 24px;
+        }
+
+        .preview-table thead th {
+            background: #f8fafc;
+            padding: 12px 14px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #64748b;
+            text-align: left;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .preview-table thead th:nth-child(n+2) {
+            text-align: right;
+        }
+
+        .preview-table tbody td {
+            padding: 12px 14px;
+            font-size: 0.88rem;
+            color: #334155;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .preview-table tbody td:nth-child(n+2) {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .preview-summary {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .preview-summary-table {
+            width: 280px;
+        }
+
+        .preview-summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 0.88rem;
+            color: #475569;
+        }
+
+        .preview-summary-row.total {
+            border-top: 2px solid #6366f1;
+            margin-top: 8px;
+            padding-top: 14px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .preview-summary-row.total .pval {
+            color: #6366f1;
+        }
+
+        .preview-notes {
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 2px solid #f1f5f9;
+        }
+
+        .preview-notes h4 {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        .preview-notes p {
+            font-size: 0.85rem;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 32px;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 40px 24px 48px;
+        }
+
+        .footer-divider {
+            width: 80px;
+            height: 2px;
+            background: var(--accent-gradient);
+            margin: 0 auto 28px;
+            border-radius: 2px;
+        }
+
+        .btn-heroes {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #000000;
+            color: #ffffff;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.02em;
+            transition: var(--transition);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .btn-heroes:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.6), 0 0 20px rgba(99,102,241,0.2);
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        .btn-heroes svg {
+            width: 18px; height: 18px;
+            fill: #6366f1;
+            transition: var(--transition);
+        }
+
+        .btn-heroes:hover svg {
+            fill: #a78bfa;
+        }
+
+        .footer-copy {
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 2000;
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success { border-left: 3px solid var(--success); }
+        .toast.error { border-left: 3px solid var(--danger); }
+
+        /* ===== CURRENCY BADGE ===== */
+        .currency-select-wrapper {
+            position: relative;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .card { padding: 20px; }
+            .preview-container { padding: 24px; }
+            .preview-header { flex-direction: column; }
+            .preview-invoice-info { text-align: left; }
+            .preview-addresses { grid-template-columns: 1fr; }
+            .actions-row { justify-content: stretch; }
+            .actions-row .btn { flex: 1; justify-content: center; }
+            header { padding: 32px 16px 24px; }
+        }
+
+        /* ===== PRINT ===== */
+        @media print {
+            body { background: white; }
+            body::before,
+            .dev-banner, header, .card, footer,
+            .preview-close, .preview-actions,
+            .toast { display: none !important; }
+            .preview-overlay {
+                display: flex !important;
+                position: static;
+                background: none;
+                padding: 0;
+            }
+            .preview-container {
+                box-shadow: none;
+                border-radius: 0;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== DEVELOPER BANNER ===== -->
+    <div class="dev-banner">
+        <span class="dev-label">Developer</span>
+        <div class="dev-info">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            <span>Sagar Ranjan Rout</span>
+        </div>
+        <div class="dev-info">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            <a href="mailto:sagarranjanrout98@gmail.com">sagarranjanrout98@gmail.com</a>
+        </div>
+    </div>
+
+    <!-- ===== HEADER ===== -->
+    <header>
+        <div class="logo-icon">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM9 13h6v2H9v-2zm6 4H9v2h6v-2zm-3-8h3v2h-3V9z"/></svg>
+        </div>
+        <h1>Invoice Generator & Tax Calculator</h1>
+        <p>Create professional invoices with automatic tax computation</p>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main>
+
+        <!-- Business Details -->
+        <div class="card" id="card-business">
+            <div class="card-title">
+                <span class="icon-badge">
+                    <svg viewBox="0 0 24 24"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg>
+                </span>
+                Your Business Details
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="bizName">Business Name</label>
+                    <input type="text" id="bizName" placeholder="Acme Corporation">
+                </div>
+                <div class="form-group">
+                    <label for="bizEmail">Email</label>
+                    <input type="email" id="bizEmail" placeholder="billing@acme.com">
+                </div>
+                <div class="form-group">
+                    <label for="bizPhone">Phone</label>
+                    <input type="tel" id="bizPhone" placeholder="+91 98765 43210">
+                </div>
+                <div class="form-group">
+                    <label for="bizGST">GSTIN / Tax ID</label>
+                    <input type="text" id="bizGST" placeholder="22ABCDE1234F1Z5">
+                </div>
+                <div class="form-group full-width">
+                    <label for="bizAddress">Address</label>
+                    <textarea id="bizAddress" rows="2" placeholder="123 Business Park, City, State, ZIP"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Client Details -->
+        <div class="card" id="card-client">
+            <div class="card-title">
+                <span class="icon-badge">
+                    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                </span>
+                Client Details
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="clientName">Client Name</label>
+                    <input type="text" id="clientName" placeholder="John Doe / Company Ltd">
+                </div>
+                <div class="form-group">
+                    <label for="clientEmail">Email</label>
+                    <input type="email" id="clientEmail" placeholder="client@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="clientPhone">Phone</label>
+                    <input type="tel" id="clientPhone" placeholder="+91 12345 67890">
+                </div>
+                <div class="form-group">
+                    <label for="clientGST">GSTIN / Tax ID</label>
+                    <input type="text" id="clientGST" placeholder="Optional">
+                </div>
+                <div class="form-group full-width">
+                    <label for="clientAddress">Address</label>
+                    <textarea id="clientAddress" rows="2" placeholder="456 Client Street, City, State, ZIP"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoice Meta -->
+        <div class="card" id="card-meta">
+            <div class="card-title">
+                <span class="icon-badge">
+                    <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/></svg>
+                </span>
+                Invoice Details
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="invoiceNumber">Invoice Number</label>
+                    <input type="text" id="invoiceNumber" placeholder="INV-001">
+                </div>
+                <div class="form-group">
+                    <label for="invoiceDate">Issue Date</label>
+                    <input type="date" id="invoiceDate">
+                </div>
+                <div class="form-group">
+                    <label for="dueDate">Due Date</label>
+                    <input type="date" id="dueDate">
+                </div>
+                <div class="form-group">
+                    <label for="currency">Currency</label>
+                    <select id="currency">
+                        <option value="₹">₹ INR — Indian Rupee</option>
+                        <option value="$">$ USD — US Dollar</option>
+                        <option value="€">€ EUR — Euro</option>
+                        <option value="£">£ GBP — British Pound</option>
+                        <option value="¥">¥ JPY — Japanese Yen</option>
+                        <option value="A$">A$ AUD — Australian Dollar</option>
+                        <option value="C$">C$ CAD — Canadian Dollar</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Line Items -->
+        <div class="card" id="card-items">
+            <div class="items-header">
+                <div class="card-title" style="margin-bottom:0;">
+                    <span class="icon-badge">
+                        <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+                    </span>
+                    Line Items
+                </div>
+                <button class="btn btn-secondary" id="addItemBtn" onclick="addItem()">
+                    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    Add Item
+                </button>
+            </div>
+            <div class="table-wrapper">
+                <table id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th style="width:5%">#</th>
+                            <th style="width:35%">Description</th>
+                            <th style="width:12%">Qty</th>
+                            <th style="width:18%">Unit Price</th>
+                            <th style="width:12%">Discount %</th>
+                            <th style="width:15%">Amount</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tax & Summary -->
+        <div class="card" id="card-summary">
+            <div class="card-title">
+                <span class="icon-badge">
+                    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                </span>
+                Tax & Summary
+            </div>
+            <div class="tax-summary-grid">
+                <div>
+                    <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+                        <div class="form-group">
+                            <label for="taxType">Tax Type</label>
+                            <select id="taxType" onchange="handleTaxTypeChange()">
+                                <option value="gst">GST (India)</option>
+                                <option value="igst">IGST (India)</option>
+                                <option value="vat">VAT</option>
+                                <option value="sales">Sales Tax</option>
+                                <option value="custom">Custom</option>
+                                <option value="none">No Tax</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="taxRate">Tax Rate (%)</label>
+                            <input type="number" id="taxRate" value="18" min="0" max="100" step="0.01" oninput="calculate()">
+                        </div>
+                        <div class="form-group full-width" id="discountGroup">
+                            <label for="additionalDiscount">Additional Discount</label>
+                            <div style="display:flex;gap:8px;">
+                                <input type="number" id="additionalDiscount" value="0" min="0" step="0.01" oninput="calculate()" style="flex:1;">
+                                <select id="discountType" onchange="calculate()" style="width:100px;">
+                                    <option value="percent">%</option>
+                                    <option value="flat">Flat</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="shippingCharge">Shipping / Handling</label>
+                            <input type="number" id="shippingCharge" value="0" min="0" step="0.01" oninput="calculate()">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="summary-row">
+                        <span class="label">Subtotal</span>
+                        <span class="value" id="subtotalValue">₹0.00</span>
+                    </div>
+                    <div class="summary-row" id="itemDiscountRow">
+                        <span class="label">Item Discounts</span>
+                        <span class="value" style="color:var(--success);" id="itemDiscountValue">-₹0.00</span>
+                    </div>
+                    <div class="summary-row" id="addDiscountRow" style="display:none;">
+                        <span class="label">Additional Discount</span>
+                        <span class="value" style="color:var(--success);" id="addDiscountValue">-₹0.00</span>
+                    </div>
+                    <div class="summary-row" id="taxRow1">
+                        <span class="label" id="taxLabel1">CGST (9%)</span>
+                        <span class="value" id="taxValue1">₹0.00</span>
+                    </div>
+                    <div class="summary-row" id="taxRow2">
+                        <span class="label" id="taxLabel2">SGST (9%)</span>
+                        <span class="value" id="taxValue2">₹0.00</span>
+                    </div>
+                    <div class="summary-row" id="shippingRow" style="display:none;">
+                        <span class="label">Shipping / Handling</span>
+                        <span class="value" id="shippingValue">₹0.00</span>
+                    </div>
+                    <div class="summary-total">
+                        <div class="summary-row" style="border:none;padding:0;">
+                            <span class="label">Total Amount</span>
+                            <span class="value" id="totalValue">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="card" id="card-notes">
+            <div class="card-title">
+                <span class="icon-badge">
+                    <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                </span>
+                Notes & Terms
+            </div>
+            <div class="form-grid" style="grid-template-columns:1fr;">
+                <div class="form-group">
+                    <label for="notes">Notes to Client</label>
+                    <textarea id="notes" rows="3" placeholder="Thank you for your business! Payment is due within 30 days."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="terms">Terms & Conditions</label>
+                    <textarea id="terms" rows="3" placeholder="Late payments are subject to a 2% monthly interest charge."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions-row">
+            <button class="btn btn-secondary" onclick="resetForm()" id="resetBtn">
+                <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                Reset
+            </button>
+            <button class="btn btn-primary" onclick="previewInvoice()" id="previewBtn">
+                <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                Preview Invoice
+            </button>
+            <button class="btn btn-success" onclick="downloadPDF()" id="downloadBtn">
+                <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                Download PDF
+            </button>
+        </div>
+
+    </main>
+
+    <!-- ===== INVOICE PREVIEW OVERLAY ===== -->
+    <div class="preview-overlay" id="previewOverlay">
+        <div class="preview-container" id="previewContainer">
+            <button class="preview-close" onclick="closePreview()">
+                <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+            </button>
+            <div id="previewContent"></div>
+            <div class="preview-actions">
+                <button class="btn btn-primary" onclick="printInvoice()">
+                    <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+                    Print
+                </button>
+                <button class="btn btn-success" onclick="downloadPDF()">
+                    <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                    Download PDF
+                </button>
+                <button class="btn btn-secondary" onclick="closePreview()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <div class="footer-divider"></div>
+        <a href="https://digitalheroesco.com" target="_blank" rel="noopener noreferrer" class="btn-heroes" id="heroesBtn">
+            <svg viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm0 3.99L19.53 19H4.47L12 5.99zM11 16h2v2h-2v-2zm0-6h2v4h-2v-4z"/><path d="M9.5 8.5l2.5-4 2.5 4M7 14l5-8 5 8" fill="none" stroke="#6366f1" stroke-width="0.5"/></svg>
+            Built for Digital Heroes
+        </a>
+        <p class="footer-copy">&copy; 2026 Invoice Generator. All rights reserved.</p>
+    </footer>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // ===== STATE =====
+        let itemCounter = 0;
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set default dates
+            const today = new Date();
+            document.getElementById('invoiceDate').value = formatDateInput(today);
+            const due = new Date(today);
+            due.setDate(due.getDate() + 30);
+            document.getElementById('dueDate').value = formatDateInput(due);
+
+            // Generate invoice number
+            document.getElementById('invoiceNumber').value = 'INV-' + String(Math.floor(Math.random() * 9000) + 1000);
+
+            // Add initial items
+            addItem();
+            addItem();
+
+            // Initial calculation
+            calculate();
+        });
+
+        function formatDateInput(d) {
+            return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+        }
+
+        function formatDateDisplay(dateStr) {
+            if (!dateStr) return '—';
+            const d = new Date(dateStr + 'T00:00:00');
+            return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function getCurrency() {
+            return document.getElementById('currency').value;
+        }
+
+        function fmt(num) {
+            return getCurrency() + parseFloat(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // ===== ITEMS =====
+        function addItem() {
+            itemCounter++;
+            const tbody = document.getElementById('itemsBody');
+            const tr = document.createElement('tr');
+            tr.id = 'item-' + itemCounter;
+            tr.innerHTML = `
+                <td style="color:var(--text-muted);font-size:0.8rem;font-weight:600;padding-left:14px;">${tbody.children.length + 1}</td>
+                <td><input type="text" placeholder="Item description" class="item-desc" oninput="calculate()"></td>
+                <td><input type="number" value="1" min="0" step="1" class="item-qty" oninput="calculate()"></td>
+                <td><input type="number" value="0" min="0" step="0.01" class="item-price" oninput="calculate()"></td>
+                <td><input type="number" value="0" min="0" max="100" step="0.01" class="item-discount" oninput="calculate()"></td>
+                <td class="amount-cell">₹0.00</td>
+                <td style="text-align:center;">
+                    <button class="btn btn-danger" onclick="removeItem('item-${itemCounter}')" title="Remove Item">
+                        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            calculate();
+        }
+
+        function removeItem(id) {
+            const row = document.getElementById(id);
+            if (row) {
+                row.style.transition = 'opacity 0.2s, transform 0.2s';
+                row.style.opacity = '0';
+                row.style.transform = 'translateX(20px)';
+                setTimeout(() => {
+                    row.remove();
+                    reindexItems();
+                    calculate();
+                }, 200);
+            }
+        }
+
+        function reindexItems() {
+            const rows = document.querySelectorAll('#itemsBody tr');
+            rows.forEach((row, i) => {
+                row.querySelector('td:first-child').textContent = i + 1;
+            });
+        }
+
+        // ===== TAX TYPE =====
+        function handleTaxTypeChange() {
+            const type = document.getElementById('taxType').value;
+            const rateInput = document.getElementById('taxRate');
+
+            switch(type) {
+                case 'gst':
+                    rateInput.value = 18;
+                    break;
+                case 'igst':
+                    rateInput.value = 18;
+                    break;
+                case 'vat':
+                    rateInput.value = 20;
+                    break;
+                case 'sales':
+                    rateInput.value = 10;
+                    break;
+                case 'none':
+                    rateInput.value = 0;
+                    break;
+            }
+            calculate();
+        }
+
+        // ===== CALCULATION ENGINE =====
+        function calculate() {
+            const rows = document.querySelectorAll('#itemsBody tr');
+            const curr = getCurrency();
+            let subtotalGross = 0;
+            let totalItemDiscount = 0;
+
+            rows.forEach(row => {
+                const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+                const price = parseFloat(row.querySelector('.item-price').value) || 0;
+                const discPct = parseFloat(row.querySelector('.item-discount').value) || 0;
+
+                const gross = qty * price;
+                const disc = gross * (discPct / 100);
+                const net = gross - disc;
+
+                subtotalGross += gross;
+                totalItemDiscount += disc;
+
+                row.querySelector('.amount-cell').textContent = curr + net.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            });
+
+            const subtotalAfterItemDisc = subtotalGross - totalItemDiscount;
+
+            // Additional discount
+            const addDiscVal = parseFloat(document.getElementById('additionalDiscount').value) || 0;
+            const addDiscType = document.getElementById('discountType').value;
+            let additionalDiscount = 0;
+            if (addDiscType === 'percent') {
+                additionalDiscount = subtotalAfterItemDisc * (addDiscVal / 100);
+            } else {
+                additionalDiscount = addDiscVal;
+            }
+
+            const taxableAmount = Math.max(0, subtotalAfterItemDisc - additionalDiscount);
+
+            // Tax
+            const taxType = document.getElementById('taxType').value;
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+            let tax1 = 0, tax2 = 0;
+            const taxRow1 = document.getElementById('taxRow1');
+            const taxRow2 = document.getElementById('taxRow2');
+            const taxLabel1 = document.getElementById('taxLabel1');
+            const taxLabel2 = document.getElementById('taxLabel2');
+
+            if (taxType === 'gst') {
+                const halfRate = taxRate / 2;
+                tax1 = taxableAmount * (halfRate / 100);
+                tax2 = taxableAmount * (halfRate / 100);
+                taxLabel1.textContent = `CGST (${halfRate}%)`;
+                taxLabel2.textContent = `SGST (${halfRate}%)`;
+                taxRow1.style.display = 'flex';
+                taxRow2.style.display = 'flex';
+            } else if (taxType === 'igst') {
+                tax1 = taxableAmount * (taxRate / 100);
+                tax2 = 0;
+                taxLabel1.textContent = `IGST (${taxRate}%)`;
+                taxRow1.style.display = 'flex';
+                taxRow2.style.display = 'none';
+            } else if (taxType === 'none') {
+                tax1 = 0; tax2 = 0;
+                taxRow1.style.display = 'none';
+                taxRow2.style.display = 'none';
+            } else {
+                const label = taxType === 'vat' ? 'VAT' : taxType === 'sales' ? 'Sales Tax' : 'Tax';
+                tax1 = taxableAmount * (taxRate / 100);
+                tax2 = 0;
+                taxLabel1.textContent = `${label} (${taxRate}%)`;
+                taxRow1.style.display = 'flex';
+                taxRow2.style.display = 'none';
+            }
+
+            // Shipping
+            const shipping = parseFloat(document.getElementById('shippingCharge').value) || 0;
+
+            const total = taxableAmount + tax1 + tax2 + shipping;
+
+            // Update UI
+            document.getElementById('subtotalValue').textContent = fmt(subtotalGross);
+            document.getElementById('itemDiscountValue').textContent = '-' + fmt(totalItemDiscount);
+            document.getElementById('itemDiscountRow').style.display = totalItemDiscount > 0 ? 'flex' : 'none';
+
+            document.getElementById('addDiscountValue').textContent = '-' + fmt(additionalDiscount);
+            document.getElementById('addDiscountRow').style.display = additionalDiscount > 0 ? 'flex' : 'none';
+
+            document.getElementById('taxValue1').textContent = fmt(tax1);
+            if (taxType === 'gst') document.getElementById('taxValue2').textContent = fmt(tax2);
+
+            document.getElementById('shippingValue').textContent = fmt(shipping);
+            document.getElementById('shippingRow').style.display = shipping > 0 ? 'flex' : 'none';
+
+            document.getElementById('totalValue').textContent = fmt(total);
+        }
+
+        // ===== PREVIEW =====
+        function previewInvoice() {
+            const data = gatherData();
+            const curr = getCurrency();
+
+            let itemsHTML = '';
+            data.items.forEach((item, i) => {
+                itemsHTML += `
+                    <tr>
+                        <td>${i+1}. ${item.desc || 'Untitled Item'}</td>
+                        <td>${item.qty}</td>
+                        <td>${curr}${item.price.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                        <td>${item.discount > 0 ? item.discount + '%' : '—'}</td>
+                        <td>${curr}${item.amount.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                    </tr>
+                `;
+            });
+
+            let summaryRows = `
+                <div class="preview-summary-row">
+                    <span>Subtotal</span>
+                    <span>${fmt(data.subtotalGross)}</span>
+                </div>
+            `;
+
+            if (data.totalItemDiscount > 0) {
+                summaryRows += `
+                    <div class="preview-summary-row">
+                        <span>Item Discounts</span>
+                        <span style="color:#10b981;">-${fmt(data.totalItemDiscount)}</span>
+                    </div>
+                `;
+            }
+
+            if (data.additionalDiscount > 0) {
+                summaryRows += `
+                    <div class="preview-summary-row">
+                        <span>Add. Discount</span>
+                        <span style="color:#10b981;">-${fmt(data.additionalDiscount)}</span>
+                    </div>
+                `;
+            }
+
+            if (data.tax1 > 0) {
+                summaryRows += `
+                    <div class="preview-summary-row">
+                        <span>${data.taxLabel1}</span>
+                        <span>${fmt(data.tax1)}</span>
+                    </div>
+                `;
+            }
+
+            if (data.tax2 > 0) {
+                summaryRows += `
+                    <div class="preview-summary-row">
+                        <span>${data.taxLabel2}</span>
+                        <span>${fmt(data.tax2)}</span>
+                    </div>
+                `;
+            }
+
+            if (data.shipping > 0) {
+                summaryRows += `
+                    <div class="preview-summary-row">
+                        <span>Shipping</span>
+                        <span>${fmt(data.shipping)}</span>
+                    </div>
+                `;
+            }
+
+            summaryRows += `
+                <div class="preview-summary-row total">
+                    <span>Total</span>
+                    <span class="pval">${fmt(data.total)}</span>
+                </div>
+            `;
+
+            const html = `
+                <div class="preview-header">
+                    <div class="preview-brand">
+                        <h2>${data.bizName || 'Your Business'}</h2>
+                        <p>${data.bizEmail || ''} ${data.bizPhone ? '• ' + data.bizPhone : ''}</p>
+                        ${data.bizGST ? '<p>GSTIN: ' + data.bizGST + '</p>' : ''}
+                    </div>
+                    <div class="preview-invoice-info">
+                        <p class="inv-label">Invoice No.</p>
+                        <p class="inv-value">${data.invoiceNumber || '—'}</p>
+                        <p class="inv-label">Issue Date</p>
+                        <p class="inv-value">${formatDateDisplay(data.invoiceDate)}</p>
+                        <p class="inv-label">Due Date</p>
+                        <p class="inv-value">${formatDateDisplay(data.dueDate)}</p>
+                    </div>
+                </div>
+
+                <div class="preview-addresses">
+                    <div>
+                        <h4>From</h4>
+                        <p class="name">${data.bizName || '—'}</p>
+                        <p>${(data.bizAddress || '').replace(/\n/g, '<br>')}</p>
+                    </div>
+                    <div>
+                        <h4>Bill To</h4>
+                        <p class="name">${data.clientName || '—'}</p>
+                        <p>${(data.clientAddress || '').replace(/\n/g, '<br>')}</p>
+                        ${data.clientEmail ? '<p>' + data.clientEmail + '</p>' : ''}
+                        ${data.clientGST ? '<p>GSTIN: ' + data.clientGST + '</p>' : ''}
+                    </div>
+                </div>
+
+                <table class="preview-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Qty</th>
+                            <th>Unit Price</th>
+                            <th>Discount</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${itemsHTML}
+                    </tbody>
+                </table>
+
+                <div class="preview-summary">
+                    <div class="preview-summary-table">
+                        ${summaryRows}
+                    </div>
+                </div>
+
+                ${data.notes || data.terms ? `
+                    <div class="preview-notes">
+                        ${data.notes ? '<h4>Notes</h4><p>' + data.notes.replace(/\n/g,'<br>') + '</p>' : ''}
+                        ${data.terms ? '<h4 style="margin-top:12px;">Terms & Conditions</h4><p>' + data.terms.replace(/\n/g,'<br>') + '</p>' : ''}
+                    </div>
+                ` : ''}
+            `;
+
+            document.getElementById('previewContent').innerHTML = html;
+            document.getElementById('previewOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePreview() {
+            document.getElementById('previewOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Close preview on ESC
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closePreview();
+        });
+
+        // Close preview on overlay click
+        document.getElementById('previewOverlay').addEventListener('click', e => {
+            if (e.target === e.currentTarget) closePreview();
+        });
+
+        // ===== GATHER DATA =====
+        function gatherData() {
+            const rows = document.querySelectorAll('#itemsBody tr');
+            const taxType = document.getElementById('taxType').value;
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+            let items = [];
+            let subtotalGross = 0;
+            let totalItemDiscount = 0;
+
+            rows.forEach(row => {
+                const desc = row.querySelector('.item-desc').value;
+                const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+                const price = parseFloat(row.querySelector('.item-price').value) || 0;
+                const discount = parseFloat(row.querySelector('.item-discount').value) || 0;
+                const gross = qty * price;
+                const disc = gross * (discount / 100);
+                const amount = gross - disc;
+
+                subtotalGross += gross;
+                totalItemDiscount += disc;
+
+                items.push({ desc, qty, price, discount, amount });
+            });
+
+            const subtotalAfterItemDisc = subtotalGross - totalItemDiscount;
+
+            const addDiscVal = parseFloat(document.getElementById('additionalDiscount').value) || 0;
+            const addDiscType = document.getElementById('discountType').value;
+            let additionalDiscount = addDiscType === 'percent'
+                ? subtotalAfterItemDisc * (addDiscVal / 100)
+                : addDiscVal;
+
+            const taxableAmount = Math.max(0, subtotalAfterItemDisc - additionalDiscount);
+
+            let tax1 = 0, tax2 = 0, taxLabel1 = '', taxLabel2 = '';
+            if (taxType === 'gst') {
+                const half = taxRate / 2;
+                tax1 = taxableAmount * (half / 100);
+                tax2 = taxableAmount * (half / 100);
+                taxLabel1 = `CGST (${half}%)`;
+                taxLabel2 = `SGST (${half}%)`;
+            } else if (taxType === 'igst') {
+                tax1 = taxableAmount * (taxRate / 100);
+                taxLabel1 = `IGST (${taxRate}%)`;
+            } else if (taxType !== 'none') {
+                const label = taxType === 'vat' ? 'VAT' : taxType === 'sales' ? 'Sales Tax' : 'Tax';
+                tax1 = taxableAmount * (taxRate / 100);
+                taxLabel1 = `${label} (${taxRate}%)`;
+            }
+
+            const shipping = parseFloat(document.getElementById('shippingCharge').value) || 0;
+            const total = taxableAmount + tax1 + tax2 + shipping;
+
+            return {
+                bizName: document.getElementById('bizName').value,
+                bizEmail: document.getElementById('bizEmail').value,
+                bizPhone: document.getElementById('bizPhone').value,
+                bizGST: document.getElementById('bizGST').value,
+                bizAddress: document.getElementById('bizAddress').value,
+                clientName: document.getElementById('clientName').value,
+                clientEmail: document.getElementById('clientEmail').value,
+                clientPhone: document.getElementById('clientPhone').value,
+                clientGST: document.getElementById('clientGST').value,
+                clientAddress: document.getElementById('clientAddress').value,
+                invoiceNumber: document.getElementById('invoiceNumber').value,
+                invoiceDate: document.getElementById('invoiceDate').value,
+                dueDate: document.getElementById('dueDate').value,
+                notes: document.getElementById('notes').value,
+                terms: document.getElementById('terms').value,
+                items,
+                subtotalGross,
+                totalItemDiscount,
+                additionalDiscount,
+                taxableAmount,
+                taxType,
+                taxRate,
+                tax1, tax2,
+                taxLabel1, taxLabel2,
+                shipping,
+                total
+            };
+        }
+
+        // ===== PRINT =====
+        function printInvoice() {
+            window.print();
+        }
+
+        // ===== DOWNLOAD PDF =====
+        function downloadPDF() {
+            // Open preview first if not already open
+            if (!document.getElementById('previewOverlay').classList.contains('active')) {
+                previewInvoice();
+            }
+
+            // Use the browser's print dialog for PDF generation
+            setTimeout(() => {
+                showToast('Opening print dialog — select "Save as PDF" to download.', 'success');
+                window.print();
+            }, 300);
+        }
+
+        // ===== RESET =====
+        function resetForm() {
+            if (!confirm('Reset the entire form? All data will be lost.')) return;
+
+            document.getElementById('bizName').value = '';
+            document.getElementById('bizEmail').value = '';
+            document.getElementById('bizPhone').value = '';
+            document.getElementById('bizGST').value = '';
+            document.getElementById('bizAddress').value = '';
+            document.getElementById('clientName').value = '';
+            document.getElementById('clientEmail').value = '';
+            document.getElementById('clientPhone').value = '';
+            document.getElementById('clientGST').value = '';
+            document.getElementById('clientAddress').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('terms').value = '';
+            document.getElementById('additionalDiscount').value = 0;
+            document.getElementById('shippingCharge').value = 0;
+            document.getElementById('taxType').value = 'gst';
+            document.getElementById('taxRate').value = 18;
+
+            const today = new Date();
+            document.getElementById('invoiceDate').value = formatDateInput(today);
+            const due = new Date(today);
+            due.setDate(due.getDate() + 30);
+            document.getElementById('dueDate').value = formatDateInput(due);
+            document.getElementById('invoiceNumber').value = 'INV-' + String(Math.floor(Math.random() * 9000) + 1000);
+
+            document.getElementById('itemsBody').innerHTML = '';
+            itemCounter = 0;
+            addItem();
+            addItem();
+            handleTaxTypeChange();
+
+            showToast('Form has been reset.', 'success');
+        }
+
+        // ===== TOAST =====
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.className = 'toast ' + type;
+            toast.innerHTML = `
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="${type === 'success' ? '#10b981' : '#ef4444'}">
+                    ${type === 'success'
+                        ? '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>'
+                        : '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>'
+                    }
+                </svg>
+                ${message}
+            `;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+    </script>
+
+</body>
+</html>
